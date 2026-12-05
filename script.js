@@ -1,0 +1,214 @@
+// ====================================
+// Canvas 설정
+// ====================================
+
+const canvas = document.getElementById("gameCanvas");
+const ctx = canvas.getContext("2d");
+
+canvas.width = 1280;
+canvas.height = 720;
+
+// ====================================
+// 게임 상태
+// ====================================
+
+let gameState = "start";
+
+// ====================================
+// 플레이어
+// ====================================
+
+const player = {
+
+    x: 180,
+    y: 500,
+
+    width: 50,
+    height: 80,
+
+    color: "white",
+
+    velocityY: 0,
+    gravity: 0.7,
+    jumpPower: -15,
+    isGround: true
+
+};
+
+// ====================================
+// 월드
+// ====================================
+
+let worldSpeed = 6;
+
+let groundOffset = 0;
+
+let distance = 0;
+// ====================================
+// 플레이어 업데이트
+// ====================================
+
+function updatePlayer() {
+
+    // 중력 적용
+    player.velocityY += player.gravity;
+
+    // 위치 변경
+    player.y += player.velocityY;
+
+    // 바닥 충돌
+    if (player.y >= 500) {
+
+        player.y = 500;
+        player.velocityY = 0;
+        player.isGround = true;
+
+    }
+
+}
+// ====================================
+// 월드 업데이트
+// ====================================
+
+function updateWorld() {
+
+    groundOffset += worldSpeed;
+
+    distance += worldSpeed * 0.1;
+
+}
+// ====================================
+// 시작 화면
+// ====================================
+
+function drawStartScreen() {
+
+    ctx.fillStyle = "white";
+
+    ctx.textAlign = "center";
+
+    ctx.font = "60px Arial";
+    ctx.fillText("RUN", canvas.width / 2, 250);
+
+    ctx.font = "28px Arial";
+    ctx.fillText("Press SPACE to Start", canvas.width / 2, 340);
+
+}
+
+// ====================================
+// 게임 화면
+// ====================================
+
+function drawGame() {
+
+    updatePlayer();
+
+    // 배경
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    // 바닥 업데이트
+    updateWorld();
+
+    // 바닥 배경
+    ctx.fillStyle = "#3a3a3a";
+    ctx.fillRect(0, 580, canvas.width, 140);
+
+    // 움직이는 줄무늬
+    ctx.fillStyle = "#555";
+
+    for (let i = -40; i < canvas.width + 40; i += 40) {
+
+        ctx.fillRect(
+            i - (groundOffset % 40),
+            600,
+            20,
+            100
+        );
+    }
+    // 플레이어
+    ctx.fillStyle = player.color;
+    ctx.fillRect(
+        player.x,
+        player.y,
+        player.width,
+        player.height
+    );
+
+    // 거리 표시
+    ctx.fillStyle = "white";
+    ctx.font = "28px Arial";
+    ctx.textAlign = "left";
+
+    ctx.fillText(
+        "Distance : " + Math.floor(distance) + " m",
+        30,
+        50
+    );
+
+}
+
+// ====================================
+// 화면 그리기
+// ====================================
+
+function draw() {
+
+    // 화면 지우기
+    ctx.fillStyle = "#1b1b1b";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    if (gameState === "start") {
+
+        drawStartScreen();
+
+    }
+
+    else if (gameState === "playing") {
+
+        drawGame();
+
+    }
+
+}
+
+// ====================================
+// 게임 루프
+// ====================================
+
+function gameLoop() {
+
+    draw();
+
+    requestAnimationFrame(gameLoop);
+
+}
+
+gameLoop();
+
+// ====================================
+// 키 입력
+// ====================================
+
+document.addEventListener("keydown", function (event) {
+
+    if (event.code === "Space") {
+
+        // 시작 화면 → 게임 시작
+        if (gameState === "start") {
+
+            gameState = "playing";
+
+        }
+
+        // 점프
+        else if (gameState === "playing" && player.isGround) {
+
+            player.velocityY = player.jumpPower;
+            player.isGround = false;
+
+        }
+
+    }
+
+});

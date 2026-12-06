@@ -17,7 +17,95 @@ let gameState = "start";
 
 let isClear = false;
 
+// ====================================
+// 저장 데이터
+// ====================================
 
+let clearCount = 0;
+
+let phase = 1;
+
+// ====================================
+// 저장 데이터 불러오기
+// ====================================
+
+function loadSaveData() {
+
+    const savedData = localStorage.getItem("runGameData");
+
+
+    // 저장값 없음
+    if (savedData === null) {
+
+        clearCount = 0;
+
+        return;
+
+    }
+
+
+    try {
+
+        const data = JSON.parse(savedData);
+
+
+        // 데이터 형식 검사
+
+        if (
+            typeof data.clearCount !== "number"
+        ) {
+
+            clearCount = 0;
+
+        }
+
+        else {
+
+            clearCount = data.clearCount;
+
+        }
+
+
+    }
+
+    catch(error) {
+
+
+        // 손상된 저장값 복구
+
+        clearCount = 0;
+
+
+        localStorage.removeItem("runGameData");
+
+
+    }
+
+
+}
+
+// ====================================
+// 기록 저장
+// ====================================
+
+function saveData() {
+
+    const data = {
+
+        clearCount: clearCount
+
+    };
+
+
+    localStorage.setItem(
+
+        "runGameData",
+
+        JSON.stringify(data)
+
+    );
+
+}
 // ====================================
 // 플레이어
 // ====================================
@@ -403,6 +491,10 @@ function drawGame() {
 
         isClear = true;
 
+        clearCount++;
+
+        saveData();
+
         gameState = "gameover";
 
     }
@@ -506,6 +598,7 @@ function gameLoop() {
 
 }
 
+loadSaveData();
 
 gameLoop();
 

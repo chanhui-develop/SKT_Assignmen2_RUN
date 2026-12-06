@@ -721,7 +721,13 @@ gameLoop();
 document.addEventListener(
     "keydown",
     function(event){
+        
+        // 키를 계속 누르고 있을 때 반복 입력 방지
+        if (event.repeat) {
 
+            return;
+
+        }
         
         // ESC → Pause
         if (

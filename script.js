@@ -17,6 +17,9 @@ let gameState = "start";
 
 let isClear = false;
 
+let startTime = 0;
+
+let playTime = 0;
 // ====================================
 // 저장 데이터
 // ====================================
@@ -143,7 +146,7 @@ const player = {
 // 월드
 // ====================================
 
-let worldSpeed = 6;
+let worldSpeed = 10;
 
 let groundOffset = 0;
 
@@ -156,7 +159,6 @@ let distance = 0;
 
 let obstacles = [];
 
-let obstacleSpeed = 6;
 
 
 // 장애물 생성
@@ -236,7 +238,7 @@ function updateObstacles() {
     for (let obstacle of obstacles) {
 
 
-        obstacle.x -= obstacleSpeed;
+        obstacle.x -= worldSpeed;
 
 
     }
@@ -296,6 +298,7 @@ function checkCollision() {
 
         ) {
 
+            playTime = (Date.now() - startTime) / 1000;
 
             gameState = "gameover";
 
@@ -394,10 +397,28 @@ ctx.font = "70px Arial";
 ctx.fillText(
     isClear ? "CLEAR!" : "GAME OVER",
     canvas.width / 2,
-    280
+    250
 );
 
+ctx.fillStyle = "white";
 
+ctx.font = "30px Arial";
+
+ctx.fillText(
+    "Distance : " + Math.floor(distance) + " m",
+    canvas.width / 2,
+    330
+);
+
+ctx.fillStyle = "white";
+
+ctx.font = "30px Arial";
+
+ctx.fillText(
+    "Time : " + playTime.toFixed(1) + " sec",
+    canvas.width / 2,
+    380
+);
 
     ctx.fillStyle = "white";
 
@@ -412,7 +433,7 @@ ctx.fillText(
 
         canvas.width / 2,
 
-        360
+        430
 
     );
 
@@ -479,6 +500,9 @@ function resetGame() {
 
     isClear = false;
 
+    startTime = Date.now();
+
+    playTime = 0;
 
     gameState = "playing";
 
@@ -501,6 +525,8 @@ function drawGame() {
     if (distance >= 1000) {
 
         isClear = true;
+
+        playTime = (Date.now() - startTime) / 1000;
 
         clearCount++;
 
@@ -628,6 +654,8 @@ document.addEventListener(
             if(gameState === "start"){
 
                 initObstacles();
+
+                startTime = Date.now();
 
                 gameState = "playing";
 

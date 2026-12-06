@@ -50,22 +50,55 @@ let distance = 0;
 
 
 // ====================================
-// 장애물
+// 장애물 관리
 // ====================================
 
-const obstacle = {
-
-    x: 1300,
-    y: 520,
-
-    width: 40,
-    height: 60,
-
-    color: "red"
-
-};
+let obstacles = [];
 
 let obstacleSpeed = 6;
+
+
+// 장애물 생성
+function createObstacle(startX) {
+
+    return {
+
+        x: startX,
+
+        y: 520,
+
+        width: 40,
+
+        height: 60,
+
+        color: "red"
+
+    };
+
+}
+
+
+// 초기 장애물 생성
+
+function initObstacles() {
+
+    obstacles = [];
+
+    let startX = 1300;
+
+    for (let i = 0; i < 3; i++) {
+
+        obstacles.push(
+
+            createObstacle(
+                startX + i * (400 + Math.random() * 300)
+            )
+
+        );
+
+    }
+
+}
 
 
 // ====================================
@@ -78,10 +111,13 @@ function updatePlayer() {
 
     player.y += player.velocityY;
 
+
     if (player.y >= 500) {
 
         player.y = 500;
+
         player.velocityY = 0;
+
         player.isGround = true;
 
     }
@@ -93,16 +129,46 @@ function updatePlayer() {
 // 장애물 업데이트
 // ====================================
 
-function updateObstacle() {
+function updateObstacles() {
 
-    obstacle.x -= obstacleSpeed;
 
-    // 화면 밖으로 나가면 랜덤한 위치에서 다시 생성
-    if (obstacle.x < -obstacle.width) {
+    for (let obstacle of obstacles) {
 
-        obstacle.x = canvas.width + Math.random() * 1500 + 300;
+
+        obstacle.x -= obstacleSpeed;
+
 
     }
+
+
+    // 화면 밖으로 나간 장애물 제거
+
+    if (obstacles.length > 0 &&
+        obstacles[0].x < -obstacles[0].width) {
+
+
+        obstacles.shift();
+
+
+        let lastObstacle =
+            obstacles[obstacles.length - 1];
+
+
+        let newX =
+            lastObstacle.x +
+            400 +
+            Math.random() * 500;
+
+
+        obstacles.push(
+
+            createObstacle(newX)
+
+        );
+
+
+    }
+
 
 }
 
@@ -113,22 +179,33 @@ function updateObstacle() {
 
 function checkCollision() {
 
-    if (
 
-        player.x < obstacle.x + obstacle.width &&
-        player.x + player.width > obstacle.x &&
-        player.y < obstacle.y + obstacle.height &&
-        player.y + player.height > obstacle.y
+    for (let obstacle of obstacles) {
 
-    ) {
 
-        gameState = "gameover";
+        if (
+
+            player.x < obstacle.x + obstacle.width &&
+
+            player.x + player.width > obstacle.x &&
+
+            player.y < obstacle.y + obstacle.height &&
+
+            player.y + player.height > obstacle.y
+
+        ) {
+
+
+            gameState = "gameover";
+
+
+        }
+
 
     }
 
+
 }
-
-
 // ====================================
 // 월드 업데이트
 // ====================================
@@ -154,19 +231,31 @@ function drawStartScreen() {
 
     ctx.font = "60px Arial";
 
+
     ctx.fillText(
+
         "RUN",
+
         canvas.width / 2,
+
         250
+
     );
+
 
     ctx.font = "28px Arial";
 
+
     ctx.fillText(
+
         "Press SPACE to Start",
+
         canvas.width / 2,
+
         340
+
     );
+
 
 }
 
@@ -177,58 +266,99 @@ function drawStartScreen() {
 
 function drawGameOverScreen() {
 
+
     ctx.fillStyle = "#1b1b1b";
 
+
     ctx.fillRect(
+
         0,
+
         0,
+
         canvas.width,
+
         canvas.height
+
     );
+
+
 
     ctx.fillStyle = "red";
 
+
     ctx.textAlign = "center";
+
 
     ctx.font = "70px Arial";
 
+
+
     ctx.fillText(
+
         "GAME OVER",
+
         canvas.width / 2,
+
         280
+
     );
+
+
 
     ctx.fillStyle = "white";
 
+
     ctx.font = "30px Arial";
 
+
+
     ctx.fillText(
+
         "Press SPACE to Restart",
+
         canvas.width / 2,
+
         360
+
     );
 
+
 }
+
 
 
 // ====================================
 // 장애물 그리기
 // ====================================
 
-function drawObstacle() {
+function drawObstacles() {
 
-    ctx.fillStyle = obstacle.color;
 
-    ctx.fillRect(
+    for (let obstacle of obstacles) {
 
-        obstacle.x,
-        obstacle.y,
-        obstacle.width,
-        obstacle.height
 
-    );
+        ctx.fillStyle = obstacle.color;
+
+
+        ctx.fillRect(
+
+            obstacle.x,
+
+            obstacle.y,
+
+            obstacle.width,
+
+            obstacle.height
+
+        );
+
+
+    }
+
 
 }
+
 
 
 // ====================================
@@ -237,20 +367,29 @@ function drawObstacle() {
 
 function resetGame() {
 
+
     player.y = 500;
+
     player.velocityY = 0;
+
     player.isGround = true;
 
-    obstacle.x = 1300 + Math.random() * 500;
+
+
+    initObstacles();
+
+
 
     distance = 0;
+
     groundOffset = 0;
+
+
 
     gameState = "playing";
 
+
 }
-
-
 // ====================================
 // 게임 화면
 // ====================================
@@ -261,11 +400,10 @@ function drawGame() {
 
     updateWorld();
 
-    updateObstacle();
+    updateObstacles();
 
     checkCollision();
 
-    // 배경
 
     ctx.fillStyle = "#1b1b1b";
 
@@ -276,7 +414,6 @@ function drawGame() {
         canvas.height
     );
 
-    // 바닥
 
     ctx.fillStyle = "#3a3a3a";
 
@@ -287,47 +424,19 @@ function drawGame() {
         140
     );
 
-    // 움직이는 줄무늬
-
-    ctx.fillStyle = "#555";
-
-    for (
-
-        let i = -40;
-        i < canvas.width + 40;
-        i += 40
-
-    ) {
-
-        ctx.fillRect(
-
-            i - (groundOffset % 40),
-            600,
-            20,
-            100
-
-        );
-
-    }
-
-    // 플레이어
 
     ctx.fillStyle = player.color;
 
     ctx.fillRect(
-
         player.x,
         player.y,
         player.width,
         player.height
-
     );
 
-    // 장애물
 
-    drawObstacle();
+    drawObstacles();
 
-    // 거리 표시
 
     ctx.fillStyle = "white";
 
@@ -335,15 +444,12 @@ function drawGame() {
 
     ctx.textAlign = "left";
 
+    ctx.textBaseline = "top";
+
     ctx.fillText(
-
-        "Distance : " +
-        Math.floor(distance) +
-        " m",
-
+        "Distance : " + Math.floor(distance) + " m",
         30,
-        50
-
+        30
     );
 
 }
@@ -363,6 +469,7 @@ function draw() {
         canvas.width,
         canvas.height
     );
+
 
     if (gameState === "start") {
 
@@ -397,6 +504,7 @@ function gameLoop() {
 
 }
 
+
 gameLoop();
 
 
@@ -406,20 +514,24 @@ gameLoop();
 
 document.addEventListener(
     "keydown",
-    function (event) {
+    function(event){
 
-        if (event.code === "Space") {
+        if(event.code === "Space"){
 
-            if (gameState === "start") {
+
+            if(gameState === "start"){
+
+                initObstacles();
 
                 gameState = "playing";
 
             }
 
-            else if (
+
+            else if(
                 gameState === "playing" &&
                 player.isGround
-            ) {
+            ){
 
                 player.velocityY = player.jumpPower;
 
@@ -427,7 +539,8 @@ document.addEventListener(
 
             }
 
-            else if (gameState === "gameover") {
+
+            else if(gameState === "gameover"){
 
                 resetGame();
 

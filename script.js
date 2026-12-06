@@ -333,7 +333,7 @@ function drawStartScreen() {
 
     ctx.textAlign = "center";
 
-    ctx.font = "60px Arial";
+    ctx.font = "80px Arial";
 
 
     ctx.fillText(
@@ -346,8 +346,32 @@ function drawStartScreen() {
 
     );
 
+    // 게임 규칙
+    ctx.font = "30px Arial";
 
-    ctx.font = "28px Arial";
+    ctx.fillText(
+        "YOU HEAR SOMETHING BEHIND YOU...",
+        canvas.width / 2,
+        300
+    );
+
+    // 게임 규칙
+    ctx.font = "24px Arial";
+
+    ctx.fillText(
+        "Jump : Press SPACE",
+        canvas.width / 2,
+        400
+    );
+
+    ctx.fillText(
+        "Goal : Clear the game by surviving to 1000m",
+        canvas.width / 2,
+        450
+    );
+
+
+    ctx.font = "56px Arial";
 
 
     ctx.fillText(
@@ -356,7 +380,7 @@ function drawStartScreen() {
 
         canvas.width / 2,
 
-        340
+        550
 
     );
 

@@ -34,10 +34,21 @@ function loadSaveData() {
     const savedData = localStorage.getItem("runGameData");
 
 
-    // 저장값 없음
-    if (savedData === null) {
+    // 기본값 설정 함수
+    function resetSaveData() {
 
         clearCount = 0;
+
+        saveData();
+
+    }
+
+
+    // 저장 데이터가 없는 경우
+
+    if (savedData === null) {
+
+        resetSaveData();
 
         return;
 
@@ -49,41 +60,41 @@ function loadSaveData() {
         const data = JSON.parse(savedData);
 
 
-        // 데이터 형식 검사
+        // 저장 데이터 형식 검증
 
         if (
-            typeof data.clearCount !== "number"
+            typeof data.clearCount !== "number" ||
+            data.clearCount < 0 ||
+            Number.isNaN(data.clearCount)
         ) {
 
-            clearCount = 0;
+            resetSaveData();
+
+            return;
 
         }
 
-        else {
 
-            clearCount = data.clearCount;
+        // 정상 데이터 적용
 
-        }
+        clearCount = data.clearCount;
 
 
     }
 
+
     catch(error) {
 
 
-        // 손상된 저장값 복구
+        // 손상된 저장 데이터 복구
 
-        clearCount = 0;
-
-
-        localStorage.removeItem("runGameData");
+        resetSaveData();
 
 
     }
 
 
 }
-
 // ====================================
 // 기록 저장
 // ====================================

@@ -778,3 +778,36 @@ document.addEventListener(
 
     }
 );
+// ====================================
+// 포커스 이탈 자동 Pause
+// ====================================
+
+document.addEventListener("visibilitychange", function () {
+
+    if (
+        document.hidden &&
+        gameState === "playing"
+    ) {
+
+        pauseStartTime = Date.now();
+
+        gameState = "pause";
+
+    }
+
+});
+// ====================================
+// 브라우저 포커스 이탈 자동 Pause
+// ====================================
+
+window.addEventListener("blur", function () {
+
+    if (gameState === "playing") {
+
+        pauseStartTime = Date.now();
+
+        gameState = "pause";
+
+    }
+
+});

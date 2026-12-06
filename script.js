@@ -20,6 +20,8 @@ let isClear = false;
 let startTime = 0;
 
 let playTime = 0;
+
+let pauseStartTime = 0;
 // ====================================
 // 저장 데이터
 // ====================================
@@ -464,7 +466,44 @@ ctx.fillText(
 
 }
 
+// ====================================
+// 일시정지 화면
+// ====================================
 
+function drawPauseScreen() {
+
+    // 현재 화면 유지
+    ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
+    ctx.fillRect(
+        0,
+        0,
+        canvas.width,
+        canvas.height
+    );
+
+    ctx.fillStyle = "yellow";
+
+    ctx.textAlign = "center";
+
+    ctx.font = "70px Arial";
+
+    ctx.fillText(
+        "PAUSED",
+        canvas.width / 2,
+        300
+    );
+
+    ctx.fillStyle = "white";
+
+    ctx.font = "30px Arial";
+
+    ctx.fillText(
+        "Press SPACE to Resume",
+        canvas.width / 2,
+        370
+    );
+
+}
 
 // ====================================
 // 장애물 그리기
@@ -538,6 +577,8 @@ function resetGame() {
 
 function drawGame() {
 
+if (gameState === "playing") {
+
     updatePlayer();
 
     updateWorld();
@@ -545,6 +586,8 @@ function drawGame() {
     updateObstacles();
 
     checkCollision();
+
+}
 
     if (distance >= 1000) {
 
@@ -644,6 +687,13 @@ function draw() {
 
     }
 
+    else if (gameState === "pause") {
+
+        drawGame();
+
+        drawPauseScreen();
+
+    }
 }
 
 
@@ -672,6 +722,19 @@ document.addEventListener(
     "keydown",
     function(event){
 
+        
+        // ESC → Pause
+        if (
+            event.code === "Escape" &&
+            gameState === "playing"
+        ) {
+            pauseStartTime = Date.now();
+
+            gameState = "pause";
+
+            return;
+
+        }
         if(event.code === "Space"){
 
 
@@ -697,6 +760,13 @@ document.addEventListener(
 
             }
 
+            else if(gameState === "pause"){
+
+                gameState = "playing";
+
+                startTime += Date.now() - pauseStartTime;
+
+            }
 
             else if(gameState === "gameover"){
 

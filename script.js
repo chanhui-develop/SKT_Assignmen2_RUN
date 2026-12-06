@@ -22,6 +22,38 @@ let startTime = 0;
 let playTime = 0;
 
 let pauseStartTime = 0;
+
+// ====================================
+// 효과음
+// ====================================
+
+const jumpSound = new Audio("assets/sound/huss.mp3");
+
+jumpSound.volume = 1.0;
+// 아이콘
+// ====================================
+// ====================================
+const volumeIcon = new Image();
+volumeIcon.src = "assets/ui/volume.png";
+
+const muteIcon = new Image();
+muteIcon.src = "assets/ui/mute.png";
+// 음소거 변수
+// ====================================
+// ====================================
+let isMuted = false;
+// 아이콘 클릭 영역 생성
+const volumeButton = {
+
+    x: canvas.width - 90,
+
+    y: 20,
+
+    width: 50,
+
+    height: 50
+
+};
 // ====================================
 // 저장 데이터
 // ====================================
@@ -471,6 +503,7 @@ ctx.fillText(
 // ====================================
 
 function drawPauseScreen() {
+    
 
     // 현재 화면 유지
     ctx.fillStyle = "rgba(0, 0, 0, 0.5)";
@@ -502,6 +535,21 @@ function drawPauseScreen() {
         canvas.width / 2,
         370
     );
+
+    ctx.drawImage(
+
+        isMuted ? muteIcon : volumeIcon,
+
+        canvas.width - 90,
+
+        20,
+
+        50,
+
+        50
+
+    );
+
 
 }
 
@@ -577,8 +625,11 @@ function resetGame() {
 
 function drawGame() {
 
+
+
 if (gameState === "playing") {
 
+    
     updatePlayer();
 
     updateWorld();
@@ -763,7 +814,14 @@ document.addEventListener(
                 player.velocityY = player.jumpPower;
 
                 player.isGround = false;
+            
+                if (!isMuted) {
 
+                    jumpSound.currentTime = 0;
+
+                    jumpSound.play();
+
+                }
             }
 
             else if(gameState === "pause"){
@@ -779,6 +837,41 @@ document.addEventListener(
                 resetGame();
 
             }
+
+        }
+
+    }
+);
+// 마우스 클릭 이벤트 추가
+// ==================================================
+canvas.addEventListener(
+    "click",
+    function(event) {
+
+        // Pause 화면에서만 클릭 가능
+        if (gameState !== "pause") return;
+
+        const rect = canvas.getBoundingClientRect();
+
+        const mouseX =
+            (event.clientX - rect.left) *
+            (canvas.width / rect.width);
+
+        const mouseY =
+            (event.clientY - rect.top) *
+            (canvas.height / rect.height);
+
+        if (
+
+            mouseX >= volumeButton.x &&
+            mouseX <= volumeButton.x + volumeButton.width &&
+
+            mouseY >= volumeButton.y &&
+            mouseY <= volumeButton.y + volumeButton.height
+
+        ) {
+
+            isMuted = !isMuted;
 
         }
 

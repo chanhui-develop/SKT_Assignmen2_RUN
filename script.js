@@ -385,7 +385,7 @@ function drawStartScreen() {
     ctx.font = "30px Arial";
 
     ctx.fillText(
-        "WELCOME TO 'HUSS' TOWN",
+        "YOU HEAR SOMETHING BEHIND YOU",
         canvas.width / 2,
         300
     );

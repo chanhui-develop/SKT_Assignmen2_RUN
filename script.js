@@ -97,9 +97,10 @@ function updateObstacle() {
 
     obstacle.x -= obstacleSpeed;
 
-    if (obstacle.x < -50) {
+    // 화면 밖으로 나가면 랜덤한 위치에서 다시 생성
+    if (obstacle.x < -obstacle.width) {
 
-        obstacle.x = 1300;
+        obstacle.x = canvas.width + Math.random() * 1500 + 300;
 
     }
 
@@ -240,7 +241,7 @@ function resetGame() {
     player.velocityY = 0;
     player.isGround = true;
 
-    obstacle.x = 1300;
+    obstacle.x = 1300 + Math.random() * 500;
 
     distance = 0;
     groundOffset = 0;

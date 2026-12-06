@@ -31,14 +31,6 @@ const jumpSound = new Audio("assets/sound/huss.mp3");
 
 jumpSound.volume = 1.0;
 
-// ====================================
-// 인트로 음악 (시작 화면)
-// ====================================
-
-const introMusic = new Audio("assets/sound/husshusshuss.mp3");
-
-introMusic.volume = 0.5;
-
 // 아이콘
 // ====================================
 // ====================================
@@ -807,8 +799,6 @@ document.addEventListener(
 
 
             if(gameState === "start"){
-
-                introMusic.play();
 
                 initObstacles();
 

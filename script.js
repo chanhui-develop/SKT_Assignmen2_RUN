@@ -15,6 +15,8 @@ canvas.height = 720;
 
 let gameState = "start";
 
+let isClear = false;
+
 
 // ====================================
 // 플레이어
@@ -284,25 +286,17 @@ function drawGameOverScreen() {
 
 
 
-    ctx.fillStyle = "red";
+ctx.fillStyle = isClear ? "gold" : "red";
 
+ctx.textAlign = "center";
 
-    ctx.textAlign = "center";
+ctx.font = "70px Arial";
 
-
-    ctx.font = "70px Arial";
-
-
-
-    ctx.fillText(
-
-        "GAME OVER",
-
-        canvas.width / 2,
-
-        280
-
-    );
+ctx.fillText(
+    isClear ? "CLEAR!" : "GAME OVER",
+    canvas.width / 2,
+    280
+);
 
 
 
@@ -384,6 +378,7 @@ function resetGame() {
 
     groundOffset = 0;
 
+    isClear = false;
 
 
     gameState = "playing";
@@ -404,6 +399,13 @@ function drawGame() {
 
     checkCollision();
 
+    if (distance >= 1000) {
+
+        isClear = true;
+
+        gameState = "gameover";
+
+    }
 
     ctx.fillStyle = "#1b1b1b";
 
